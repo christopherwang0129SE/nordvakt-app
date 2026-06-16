@@ -15,51 +15,11 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
-export default defineConfig(({ command, mode }) => {
-  // Inline VITE_* vars into import.meta.env for both client and SSR bundles.
-  const env = loadEnv(mode, process.cwd(), "VITE_");
-  const envDefine: Record<string, string> = {};
-  for (const [key, value] of Object.entries(env)) {
-    envDefine[`import.meta.env.${key}`] = JSON.stringify(value);
-  }
-
-  return {
-    define: envDefine,
-    // Run Lightning CSS in dev too, so the preview matches the built output.
-    css: { transformer: "lightningcss" },
-    resolve: {
-      alias: { "@": `${process.cwd()}/src` },
-      dedupe: [
-        "react",
-        "react-dom",
-        "react/jsx-runtime",
-        "react/jsx-dev-runtime",
-        "@tanstack/react-query",
-        "@tanstack/query-core",
-      ],
-    },
-    server: { host: "::", port: 8080 },
-    plugins: [
-      tailwindcss(),
-      tsConfigPaths({ projects: ["./tsconfig.json"] }),
-      tanstackStart({
-        // Redirect TanStack Start's bundled server entry to src/server.ts
-        // (our SSR error wrapper). Nitro builds the Worker from this.
-        server: { entry: "server" },
-        importProtection: {
-          behavior: "error",
-          client: {
-            files: ["**/server/**"],
-            specifiers: ["server-only"],
-          },
-        },
-      }),
-      // Cloudflare Workers build only — emits .output/ for wrangler deploy.
-      // Skipped in dev (`vite dev`), where TanStack Start serves SSR directly.
-      ...(command === "build"
-        ? [nitro({ preset: "cloudflare-module" })]
-        : []),
-      viteReact(),
-    ],
-  };
+export default defineConfig({
+   plugins: [],
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
+  },
 });
