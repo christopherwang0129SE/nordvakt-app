@@ -1,0 +1,37 @@
+# Cloudflare Workers deploy config for this TanStack Start + Nitro app.
+#
+# The app is NOT a pure static site — it ships server functions (Supabase auth,
+# Stripe, Resend, form handlers). Nitro's Cloudflare preset builds it into a
+# Worker that serves the static assets AND runs that server code.
+#
+# Build first, then deploy:
+#   bun run build      # Nitro emits the Worker to .output/
+#   bunx wrangler deploy
+#
+# NOTE: confirm the two paths below against your generated .output/ after the
+# first `bun run build`. Nitro's cloudflare preset conventionally emits the
+# server entry at .output/server/index.mjs and static assets at .output/public.
+# If your build differs (or Nitro generated its own config inside .output/),
+# adjust `main` / `directory` to match.
+
+name = "nordvakt"                       # → https://nordvakt.<your-subdomain>.workers.dev (rename freely)
+main = ".output/server/index.mjs"       # Nitro Cloudflare worker entry
+compatibility_date = "2026-06-16"
+compatibility_flags = ["nodejs_compat"] # required: app uses node:process, Buffer, node:crypto
+
+# Static assets (client build) served by the Worker.
+[assets]
+directory = ".output/public"
+binding = "ASSETS"
+
+# --- Custom domain (uncomment once your domain's DNS is on Cloudflare) ---
+# routes = [
+#   { pattern = "nordvakt.com", custom_domain = true },
+# ]
+
+# --- Non-secret runtime vars (safe to commit). Secrets go via `wrangler secret put`. ---
+[vars]
+NODE_ENV = "production"
+# COMPANY_NAME = "Nordvakt AB"
+# INVOICE_IBAN = ""
+# INVOICE_BIC  = ""
