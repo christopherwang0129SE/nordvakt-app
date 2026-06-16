@@ -39,7 +39,6 @@ function hashCode(email: string, code: string) {
 }
 
 async function sendVerificationEmail(to: string, code: string) {
-  const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
   const RESEND_API_KEY = process.env.RESEND_API_KEY;
   if (!RESEND_API_KEY) {
     console.error("Missing RESEND_API_KEY");

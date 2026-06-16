@@ -20,7 +20,7 @@ import {
   createAssessmentCheckout,
   requestInvoice,
 } from "@/lib/payments.functions";
-import { getStripe, getStripeEnvironment } from "@/lib/stripe";
+import { getStripe, getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { useT } from "@/lib/i18n";
 import {
   InputOTP,
@@ -59,7 +59,10 @@ export function SignupForm() {
   const [personalization, setPersonalization] = useState("");
 
   // Payment state
-  const [method, setMethod] = useState<PaymentMethod>("card");
+  const paymentsEnabled = isPaymentsConfigured();
+  const [method, setMethod] = useState<PaymentMethod>(
+    paymentsEnabled ? "card" : "invoice",
+  );
   const [paying, setPaying] = useState(false);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [billCompany, setBillCompany] = useState("");
@@ -464,11 +467,14 @@ export function SignupForm() {
           <div className="grid sm:grid-cols-2 gap-4">
             <button
               type="button"
-              onClick={() => setMethod("card")}
+              onClick={() => paymentsEnabled && setMethod("card")}
+              disabled={!paymentsEnabled}
               className={`text-left rounded-2xl ring-1 p-5 transition-all ${
-                method === "card"
-                  ? "ring-2 ring-brand-accent bg-brand-accent/5"
-                  : "ring-black/10 bg-white hover:ring-black/20"
+                !paymentsEnabled
+                  ? "ring-black/10 bg-white opacity-60 cursor-not-allowed"
+                  : method === "card"
+                    ? "ring-2 ring-brand-accent bg-brand-accent/5"
+                    : "ring-black/10 bg-white hover:ring-black/20"
               }`}
             >
               <div className="flex items-center gap-3 mb-2">
@@ -483,7 +489,9 @@ export function SignupForm() {
                 </div>
               </div>
               <p className="text-sm text-brand-edge/70">
-                Visa, Mastercard, Amex, Apple Pay, Google Pay.
+                {paymentsEnabled
+                  ? "Visa, Mastercard, Amex, Apple Pay, Google Pay."
+                  : "Card payments are not configured for this environment."}
               </p>
             </button>
 
