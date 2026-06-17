@@ -177,14 +177,17 @@ const dueDate = `${String(due.getDate()).padStart(2, "0")}/${String(due.getMonth
       page.drawText("INVOICE", { x: 40, y: height - 50, size: 28, font: fontBold, color: rgb(1,1,1) });
       page.drawText(`#${invoiceNumber}`, { x: 40, y: height - 68, size: 10, font, color: rgb(0.85,0.85,0.85) });
 
-      // Seller block (top right
+      // Seller block (top right)
       const sellerLines = [
-        "Nordvakt",
-        "hello@nordvakt.co",
-      ];
+        process.env.COMPANY_NAME ?? "Nordvakt",
+        process.env.COMPANY_ADDRESS ?? "",
+        process.env.COMPANY_CITY ?? "",
+        process.env.COMPANY_VAT ? `VAT: ${process.env.COMPANY_VAT}` : "",
+        process.env.COMPANY_EMAIL ?? "",
+      ].filter(Boolean);
       let sy = height - 100;
       for (const line of sellerLines) {
-        page.drawText(line, { x: 380, y: sy, size: 9, font: line === "Nordvakt OÜ" ? fontBold : font, color: black });
+        page.drawText(line, { x: 380, y: sy, size: 9, font, color: black });
         sy -= 14;
       }
 
@@ -240,8 +243,8 @@ const dueDate = `${String(due.getDate()).padStart(2, "0")}/${String(due.getMonth
       page.drawRectangle({ x: 40, y: payY - 70, width: 260, height: 90, color: rgb(0.96, 0.97, 1), borderColor: rgb(0.8,0.85,0.95), borderWidth: 0.5 });
       page.drawText("PAYMENT DETAILS", { x: 52, y: payY + 4, size: 8, font: fontBold, color: accent });
       const payLines = [
-        ["Bank", "SEB"],
-        ["Account holder", process.env.COMPANY_NAME ?? ""],
+        ["Bank", process.env.INVOICE_BANK ?? ""],
+        ["Account holder", process.env.INVOICE_ACCOUNT_HOLDER ?? ""],
         ["IBAN", process.env.INVOICE_IBAN ?? ""],
         ["BIC/SWIFT", process.env.INVOICE_BIC ?? ""],
         ["Reference", invoiceNumber],
