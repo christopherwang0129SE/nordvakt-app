@@ -22,17 +22,18 @@ export default defineConfig(({ command, mode }) => {
   // Also accept unprefixed SUPABASE_* vars as fallbacks so Cloudflare Build
   // environments that only set SUPABASE_URL (without VITE_) still work.
   const env = loadEnv(mode, process.cwd(), "VITE_");
-  const raw = loadEnv(mode, process.cwd(), "SUPABASE_");
+  const raw = loadEnv(mode, process.cwd(), "");
   const envDefine: Record<string, string> = {};
   for (const [key, value] of Object.entries(env)) {
     envDefine[`import.meta.env.${key}`] = JSON.stringify(value);
   }
-  if (!env.VITE_SUPABASE_URL && raw.SUPABASE_URL) {
+  // Fall back to unprefixed vars so Cloudflare Build env only needs one set.
+  if (!env.VITE_SUPABASE_URL && raw.SUPABASE_URL)
     envDefine["import.meta.env.VITE_SUPABASE_URL"] = JSON.stringify(raw.SUPABASE_URL);
-  }
-  if (!env.VITE_SUPABASE_PUBLISHABLE_KEY && raw.SUPABASE_PUBLISHABLE_KEY) {
+  if (!env.VITE_SUPABASE_PUBLISHABLE_KEY && raw.SUPABASE_PUBLISHABLE_KEY)
     envDefine["import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY"] = JSON.stringify(raw.SUPABASE_PUBLISHABLE_KEY);
-  }
+  if (!env.VITE_PAYMENTS_CLIENT_TOKEN && raw.STRIPE_PUBLIC_KEY)
+    envDefine["import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN"] = JSON.stringify(raw.STRIPE_PUBLIC_KEY);
 
   return {
     define: envDefine,
