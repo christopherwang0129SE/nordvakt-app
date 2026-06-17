@@ -176,8 +176,8 @@ function HomePage() {
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="bg-white/10 p-8 rounded-xl ring-1 ring-white/10">
-      <span className="block text-4xl font-display font-medium mb-2">{value}</span>
+    <div className="min-w-0 bg-white/10 p-6 sm:p-8 rounded-xl ring-1 ring-white/10">
+      <span className="block text-xl sm:text-4xl font-display font-medium mb-2 break-words">{value}</span>
       <span className="text-xs uppercase tracking-widest text-zinc-300">{label}</span>
     </div>
   );
