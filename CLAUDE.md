@@ -66,13 +66,54 @@ Local secrets live in a `.env` file (gitignored via `.env*`). This repo also shi
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | client | browser Supabase client |
 | `RESEND_API_KEY` | server | email verification + invoices |
 | `VITE_PAYMENTS_CLIENT_TOKEN` (`pk_test_`/`pk_live_`) | client | enables the card-payment UI |
-| `STRIPE_SANDBOX_API_KEY` / `STRIPE_LIVE_API_KEY` | server | creating checkout sessions — **Stripe secret keys** (`sk_test_…`/`sk_live_…`), called directly |
+| `STRIPE_SANDBOX_API_KEY` / `STRIPE_RESTRICTED_SECRET_KEY` | server | creating checkout sessions — Stripe **secret/restricted** keys (`sk_test_…` / `rk_live_…`), called directly |
 | `PAYMENTS_SANDBOX_WEBHOOK_SECRET` / `PAYMENTS_LIVE_WEBHOOK_SECRET` | server | webhook signature verification |
-| `COMPANY_*`, `INVOICE_*` | server | invoice PDF details |
+| `COMPANY_*`, `INVOICE_*` | server | invoice HTML email details (seller block, bank/IBAN) |
 
 Card checkout needs **both** the publishable key (client) **and** the secret/server
 keys. The publishable key alone only un-hides the card UI. Invoice/bank-transfer flow
 needs no Stripe keys.
+
+## Server env access (Cloudflare Workers gotcha)
+
+With `nodejs_compat` enabled, Cloudflare provides a **native `process` object whose
+`process.env` is empty at runtime** — it overrides unenv's polyfill. Nitro instead puts
+the Worker's secrets/vars on `globalThis.__env__` at request time. So server-side code
+must NOT read `process.env.FOO` directly; use the `serverEnv()` helper in
+`src/lib/env.server.ts` (reads `globalThis.__env__` first, falls back to `process.env`
+for local dev). All `.server.ts` / `*.functions.ts` server code goes through it.
+
+## Deploy & build-time env (IMPORTANT — two pipelines)
+
+There are **two deploy paths to the same Worker** (`strawberry`, account
+`11b6a548…`), and either can win:
+
+1. **Manual:** `bun run build` (in WSL, with local `.env`) → `wrangler deploy` from
+   `.output/server` using the committed root `wrangler.toml` (pins name + account).
+2. **GitHub auto-deploy:** Cloudflare **Workers Builds** rebuilds + deploys on every
+   push to `master`, ~1 min later. It will silently overwrite a manual deploy.
+
+**Critical:** `VITE_*` client values (`VITE_SUPABASE_URL`,
+`VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_PAYMENTS_CLIENT_TOKEN`) are baked into the
+**browser bundle at build time** — they are NOT the same as the runtime Worker secrets.
+Both pipelines must have them:
+- Manual build gets them from local `.env`.
+- **Workers Builds gets them from its own *Build* variables** (dashboard → Worker →
+  Settings → Build → Variables and Secrets — a section separate from runtime secrets).
+  If these are missing, CI ships a bundle with empty `import.meta.env.VITE_*` and the
+  browser Supabase client throws "Missing Supabase environment variable(s)…", even
+  though the runtime secrets are all present. The values are public (anon key, publishable
+  Stripe key, project URL), so they live as plain build variables, not secrets.
+
+Runtime secrets (service-role key, Stripe secret/restricted key, Resend, `COMPANY_*`,
+`INVOICE_*`) are set once as Worker secrets and **persist across deploys** — `wrangler
+deploy` does not wipe them.
+
+Deploy must use Node, not Bun (`wrangler` rejects the Bun runtime):
+
+```bash
+wsl.exe -d Ubuntu-20.04 -e bash -lc 'export NVM_DIR="$HOME/.nvm" && source "$NVM_DIR/nvm.sh" && nvm use 22 && export CLOUDFLARE_API_TOKEN=… && cd ~/github/Strawberry/.output/server && npx wrangler deploy --config wrangler.json'
+```
 
 ## Environment: WSL (IMPORTANT)
 
