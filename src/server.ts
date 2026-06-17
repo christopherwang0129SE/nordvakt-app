@@ -46,6 +46,12 @@ export default {
     process.env.RESEND_API_KEY = env.RESEND_API_KEY;
     process.env.STRIPE_PUBLIC_KEY = env.STRIPE_PUBLIC_KEY;
     process.env.STRIPE_RESTRICTED_SEC = env.STRIPE_RESTRICTED_SEC;
+    process.env.VITE_SUPABASE_PROJECT_ID = env.VITE_SUPABASE_PROJECT_ID;
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    process.env.VITE_SUPABASE_URL = env.VITE_SUPABASE_URL;
+    process.env.STRIPE_PUBLIC_KEY = env.STRIPE_PUBLIC_KEY;
+    process.env.STRIPE_RESTRICTED_SECRET_KEY = env.STRIPE_RESTRICTED_SECRET_KEY;
+    console.log("SUPABASE_URL exists:", !!process.env.SUPABASE_URL);
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
