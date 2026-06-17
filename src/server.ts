@@ -51,6 +51,7 @@ export default {
     process.env.VITE_SUPABASE_URL = env.VITE_SUPABASE_URL;
     process.env.STRIPE_PUBLIC_KEY = env.STRIPE_PUBLIC_KEY;
     process.env.STRIPE_RESTRICTED_SECRET_KEY = env.STRIPE_RESTRICTED_SECRET_KEY;
+    process.env.INVOICE_ACCOUNT_HOLDER = env.INVOICE_ACCOUNT_HOLDER;
     console.log("SUPABASE_URL exists:", !!process.env.SUPABASE_URL);
     try {
       const handler = await getServerEntry();
