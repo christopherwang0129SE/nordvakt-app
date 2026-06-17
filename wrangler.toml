@@ -1,0 +1,7 @@
+name = "strawberry"
+account_id = "11b6a548d6c02902c2f7d62c62530dc7"
+compatibility_date = "2026-06-17"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
