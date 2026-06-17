@@ -38,9 +38,14 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 }
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
-    console.log("ENV from Cloudflare:", JSON.stringify(env));
-    Object.assign(process.env, env);
+  async fetch(request: Request, env: any, ctx: unknown) {
+    process.env.SUPABASE_URL = env.SUPABASE_URL;
+    process.env.SUPABASE_PUBLISHABLE_KEY = env.SUPABASE_PUBLISHABLE_KEY;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SUPABASE_PROJECT_ID = env.SUPABASE_PROJECT_ID;
+    process.env.RESEND_API_KEY = env.RESEND_API_KEY;
+    process.env.STRIPE_PUBLIC_KEY = env.STRIPE_PUBLIC_KEY;
+    process.env.STRIPE_RESTRICTED_SEC = env.STRIPE_RESTRICTED_SEC;
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
