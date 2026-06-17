@@ -5,6 +5,7 @@ import {
   createStripeClient,
   getStripeErrorMessage,
 } from "@/lib/stripe.server";
+import { serverEnv } from "@/lib/env.server";
 
 const PRICE_ID = "phishing_assessment_per_worker";
 const PRICE_PER_WORKER_CENTS = 500;
@@ -148,7 +149,7 @@ export const requestInvoice = createServerFn({ method: "POST" })
       .eq("id", orderId);
 
     // Send confirmation email (best-effort)
-    const RESEND_API_KEY = process.env.RESEND_API_KEY;
+    const RESEND_API_KEY = serverEnv("RESEND_API_KEY");
     if (RESEND_API_KEY) {
       const totalEuros = (total_cents / 100).toFixed(2);
       const unitPrice = (total_cents / data.worker_count / 100).toFixed(2);
@@ -157,17 +158,17 @@ export const requestInvoice = createServerFn({ method: "POST" })
       const due = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
       const dueDate = `${String(due.getDate()).padStart(2, "0")}/${String(due.getMonth() + 1).padStart(2, "0")}/${due.getFullYear()}`;
 
-      const companyName = process.env.COMPANY_NAME ?? "Nordvakt";
-      const companyAddress = process.env.COMPANY_ADDRESS ?? "";
-      const companyCity = process.env.COMPANY_CITY ?? "";
-      const companyVat = process.env.COMPANY_VAT ? `VAT: ${process.env.COMPANY_VAT}` : "";
-      const companyEmail = process.env.COMPANY_EMAIL ?? "";
+      const companyName = serverEnv("COMPANY_NAME") ?? "Nordvakt";
+      const companyAddress = serverEnv("COMPANY_ADDRESS") ?? "";
+      const companyCity = serverEnv("COMPANY_CITY") ?? "";
+      const companyVat = serverEnv("COMPANY_VAT") ? `VAT: ${serverEnv("COMPANY_VAT")}` : "";
+      const companyEmail = serverEnv("COMPANY_EMAIL") ?? "";
       const sellerLines = [companyName, companyAddress, companyCity, companyVat, companyEmail].filter(Boolean);
 
-      const bank = process.env.INVOICE_BANK ?? "";
-      const accountHolder = process.env.INVOICE_ACCOUNT_HOLDER ?? "";
-      const iban = process.env.INVOICE_IBAN ?? "";
-      const bic = process.env.INVOICE_BIC ?? "";
+      const bank = serverEnv("INVOICE_BANK") ?? "";
+      const accountHolder = serverEnv("INVOICE_ACCOUNT_HOLDER") ?? "";
+      const iban = serverEnv("INVOICE_IBAN") ?? "";
+      const bic = serverEnv("INVOICE_BIC") ?? "";
 
       const html = `<!DOCTYPE html>
 <html lang="en">

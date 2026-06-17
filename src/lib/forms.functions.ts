@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createHash, randomInt, timingSafeEqual } from "crypto";
+import { serverEnv } from "@/lib/env.server";
 
 const signupSchema = z.object({
   work_email: z.string().trim().email().max(255),
@@ -39,7 +40,7 @@ function hashCode(email: string, code: string) {
 }
 
 async function sendVerificationEmail(to: string, code: string) {
-  const RESEND_API_KEY = process.env.RESEND_API_KEY;
+  const RESEND_API_KEY = serverEnv("RESEND_API_KEY");
   if (!RESEND_API_KEY) {
     console.error("Missing RESEND_API_KEY");
     throw new Error("Email service is not configured. Please try again later.");

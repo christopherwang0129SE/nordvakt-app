@@ -1,7 +1,8 @@
 import Stripe from "stripe";
+import { serverEnv } from "@/lib/env.server";
 
 const getEnv = (key: string): string => {
-  const value = process.env[key];
+  const value = serverEnv(key);
   if (!value) throw new Error(`${key} is not configured`);
   return value;
 };

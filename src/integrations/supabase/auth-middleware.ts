@@ -3,14 +3,12 @@ import { createMiddleware } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from './types'
-
-
+import { serverEnv } from '@/lib/env.server'
 
 export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
-   const env = (globalThis as any).__env__;
-   const SUPABASE_URL = process.env.SUPABASE_URL ?? env?.SUPABASE_URL;
-   const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY ?? env?.SUPABASE_PUBLISHABLE_KEY;
+    const SUPABASE_URL = serverEnv('SUPABASE_URL');
+    const SUPABASE_PUBLISHABLE_KEY = serverEnv('SUPABASE_PUBLISHABLE_KEY');
     
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
       const missing = [
