@@ -11,7 +11,7 @@ export function SiteFooter() {
           <span className="font-display font-semibold tracking-tight text-xl block mb-4">Nordvakt</span>
           <p className="text-sm text-zinc-500 max-w-[30ch]">{t.footer.tagline}</p>
         </div>
-        <div className="flex gap-16">
+        <div className="flex flex-wrap gap-x-10 gap-y-8 sm:gap-16">
           <div className="space-y-3">
             <span className="block text-xs font-semibold uppercase tracking-widest text-zinc-400">{t.footer.platform}</span>
             <Link to="/" hash="how-it-works" search={(prev: Record<string, unknown>) => ({ ...prev, lang })} className="block text-sm text-zinc-600 hover:text-brand-accent">{t.footer.simulations}</Link>
