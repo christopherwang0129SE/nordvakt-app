@@ -2,14 +2,21 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { submitContact } from "@/lib/forms.functions";
+import { TurnstileWidget } from "@/components/turnstile-widget";
+import { isTurnstileConfigured } from "@/lib/turnstile";
 
 export function ContactForm() {
   const fn = useServerFn(submitContact);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isTurnstileConfigured() && !turnstileToken) {
+      toast.error("Please complete the verification challenge.");
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     setLoading(true);
     try {
@@ -19,6 +26,7 @@ export function ContactForm() {
           email: String(fd.get("email") || ""),
           company: String(fd.get("company") || ""),
           message: String(fd.get("message") || ""),
+          turnstileToken: turnstileToken || undefined,
         },
       });
       toast.success("Message sent — we'll reply within one business day.");
@@ -47,6 +55,7 @@ export function ContactForm() {
       <Field label="Message">
         <textarea required name="message" rows={6} maxLength={2000} className="w-full px-4 py-2.5 bg-zinc-50 rounded-lg ring-1 ring-black/5 focus:ring-brand-accent outline-none text-sm" placeholder="What would you like to ask?" />
       </Field>
+      <TurnstileWidget onToken={setTurnstileToken} />
       <button
         type="submit"
         disabled={loading || done}

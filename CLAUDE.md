@@ -69,6 +69,8 @@ Local secrets live in a `.env` file (gitignored via `.env*`). This repo also shi
 | `STRIPE_SANDBOX_API_KEY` / `STRIPE_RESTRICTED_SECRET_KEY` | server | creating checkout sessions — Stripe **secret/restricted** keys (`sk_test_…` / `rk_live_…`), called directly |
 | `PAYMENTS_SANDBOX_WEBHOOK_SECRET` / `PAYMENTS_LIVE_WEBHOOK_SECRET` | server | webhook signature verification |
 | `COMPANY_*`, `INVOICE_*` | server | invoice HTML email details (seller block, bank/IBAN) |
+| `TURNSTILE_SECRET_KEY` | server | verifies Turnstile tokens in `requestEmailCode`/`submitSignup`/`submitContact`. Unset = verification is skipped (guard-and-degrade) |
+| `VITE_TURNSTILE_SITE_KEY` | client | renders the Turnstile widget. Unset = widget doesn't render |
 
 Card checkout needs **both** the publishable key (client) **and** the secret/server
 keys. The publishable key alone only un-hides the card UI. Invoice/bank-transfer flow

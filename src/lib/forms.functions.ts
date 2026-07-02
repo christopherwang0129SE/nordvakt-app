@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createHash, randomInt, timingSafeEqual } from "crypto";
 import { serverEnv } from "@/lib/env.server";
+import { verifyTurnstile } from "@/lib/turnstile.server";
 
 const signupSchema = z.object({
   work_email: z.string().trim().email().max(255),
@@ -9,6 +10,7 @@ const signupSchema = z.object({
   company_size: z.string().trim().max(50).optional().or(z.literal("")),
   sector: z.string().trim().max(80).optional().or(z.literal("")),
   training_context: z.string().trim().max(2000).optional().or(z.literal("")),
+  turnstileToken: z.string().optional(),
 });
 
 const assessmentSchema = z.object({
@@ -24,10 +26,12 @@ const contactSchema = z.object({
   email: z.string().trim().email().max(255),
   company: z.string().trim().max(150).optional().or(z.literal("")),
   message: z.string().trim().min(1).max(2000),
+  turnstileToken: z.string().optional(),
 });
 
 const requestCodeSchema = z.object({
   work_email: z.string().trim().toLowerCase().email().max(255),
+  turnstileToken: z.string().optional(),
 });
 
 const verifyCodeSchema = z.object({
@@ -82,16 +86,25 @@ export const requestEmailCode = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const email = data.work_email;
 
-    // Rate limit: no new code in last 30s
-    const since = new Date(Date.now() - 30_000).toISOString();
-    const { data: recent } = await supabaseAdmin
+    // One query covers both checks: rate limit (30s) and whether this is a
+    // brand-new flow. Only a new flow needs a Turnstile token — "Resend code"
+    // reuses the same in-flight verification and would otherwise fail because
+    // Turnstile tokens are single-use and the widget isn't shown at that stage.
+    const tenMinAgo = new Date(Date.now() - 10 * 60_000).toISOString();
+    const { data: recentRows } = await supabaseAdmin
       .from("email_verifications")
-      .select("id")
+      .select("created_at")
       .eq("email", email)
-      .gte("created_at", since)
+      .gte("created_at", tenMinAgo)
+      .order("created_at", { ascending: false })
       .limit(1);
-    if (recent && recent.length > 0) {
+    const mostRecent = recentRows?.[0];
+
+    if (mostRecent && Date.now() - new Date(mostRecent.created_at).getTime() < 30_000) {
       throw new Error("Please wait a few seconds before requesting another code.");
+    }
+    if (!mostRecent) {
+      await verifyTurnstile(data.turnstileToken);
     }
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
@@ -212,7 +225,22 @@ export const submitAssessment = createServerFn({ method: "POST" })
 export const submitSignup = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => signupSchema.parse(data))
   .handler(async ({ data }) => {
+    await verifyTurnstile(data.turnstileToken);
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Rate limit: no new submission from this email in last 60s
+    const since = new Date(Date.now() - 60_000).toISOString();
+    const { data: recent } = await supabaseAdmin
+      .from("signup_requests")
+      .select("id")
+      .eq("work_email", data.work_email)
+      .gte("created_at", since)
+      .limit(1);
+    if (recent && recent.length > 0) {
+      throw new Error("Please wait a moment before submitting again.");
+    }
+
     const { error } = await supabaseAdmin.from("signup_requests").insert({
       work_email: data.work_email,
       target_recipient: data.target_recipient || null,
@@ -232,7 +260,22 @@ export const submitSignup = createServerFn({ method: "POST" })
 export const submitContact = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => contactSchema.parse(data))
   .handler(async ({ data }) => {
+    await verifyTurnstile(data.turnstileToken);
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Rate limit: no new message from this email in last 60s
+    const since = new Date(Date.now() - 60_000).toISOString();
+    const { data: recent } = await supabaseAdmin
+      .from("contact_messages")
+      .select("id")
+      .eq("email", data.email)
+      .gte("created_at", since)
+      .limit(1);
+    if (recent && recent.length > 0) {
+      throw new Error("Please wait a moment before sending another message.");
+    }
+
     const { error } = await supabaseAdmin.from("contact_messages").insert({
       name: data.name,
       email: data.email,
