@@ -29,7 +29,7 @@ function PrivacyPage() {
         <div className="space-y-10 text-brand-edge/80 leading-relaxed">
           <Section title="1. Data Controller">
             Nordvakt Cybersecurity (the "Company", "we", "us") is the data controller for personal data
-            collected through this website and our phishing simulation services. Contact: privacy@nordvakt.eu.
+            collected through this website and our phishing simulation services. Contact: privacy@nordvakt.co.
           </Section>
           <Section title="2. Personal Data We Collect">
             <ul className="list-disc pl-6 space-y-2 mt-2">
@@ -55,11 +55,11 @@ function PrivacyPage() {
             We never transfer personal data outside the EU/EEA without an adequacy decision or appropriate safeguards.
           </Section>
           <Section title="6. Data Processing Agreement">
-            A standard EU-aligned DPA is available for all paying customers. Contact privacy@nordvakt.eu to receive it.
+            A standard EU-aligned DPA is available for all paying customers. Contact privacy@nordvakt.co to receive it.
           </Section>
           <Section title="7. Your Rights">
             Under GDPR you have the right to access, rectify, erase, restrict processing of, and port your personal data,
-            and to object to processing. To exercise these rights, email privacy@nordvakt.eu. You also have the right to
+            and to object to processing. To exercise these rights, email privacy@nordvakt.co. You also have the right to
             lodge a complaint with your local supervisory authority.
           </Section>
           <Section title="8. Security">
@@ -71,7 +71,7 @@ function PrivacyPage() {
             opted into marketing communications.
           </Section>
           <Section title="10. Contact">
-            Questions? Email privacy@nordvakt.eu.
+            Questions? Email privacy@nordvakt.co.
           </Section>
         </div>
       </main>
