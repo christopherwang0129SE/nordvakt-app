@@ -30,8 +30,8 @@ function ContactPage() {
             send us a note. We reply within one business day.
           </p>
           <div className="text-sm text-brand-edge/70 space-y-2">
-            <p><strong className="text-brand-edge">Email:</strong> hello@nordvakt.eu</p>
-            <p><strong className="text-brand-edge">For data subjects:</strong> privacy@nordvakt.eu</p>
+            <p><strong className="text-brand-edge">Email:</strong> hello@nordvakt.co</p>
+            <p><strong className="text-brand-edge">For data subjects:</strong> privacy@nordvakt.co</p>
           </div>
         </div>
         <ContactForm />
