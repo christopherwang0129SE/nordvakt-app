@@ -72,7 +72,7 @@ function TermsPage() {
             to conflict of laws principles.
           </Section>
           <Section title="11. Contact">
-            Legal notices: legal@nordvakt.eu.
+            Legal notices: hello@nordvakt.co.
           </Section>
         </div>
       </main>
