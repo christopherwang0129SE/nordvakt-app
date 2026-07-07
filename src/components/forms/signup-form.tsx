@@ -52,6 +52,7 @@ export function SignupForm() {
   const autoSubmittedRef = useRef(false);
 
   // Assessment state
+  const [companyName, setCompanyName] = useState("");
   const [workerCount, setWorkerCount] = useState(5);
   const [workerEmails, setWorkerEmails] = useState<string[]>(() =>
     Array(5).fill(""),
@@ -147,6 +148,10 @@ export function SignupForm() {
   }
 
   function validateAssessment(): boolean {
+    if (!companyName.trim()) {
+      toast.error("Please enter your company name.");
+      return false;
+    }
     const cleaned = workerEmails.map((v) => v.trim().toLowerCase());
     if (cleaned.some((v) => !v)) {
       toast.error("Please fill in every worker email.");
@@ -175,6 +180,7 @@ export function SignupForm() {
         const res = await startCheckout({
           data: {
             work_email: email,
+            company_name: companyName.trim(),
             worker_count: workerCount,
             worker_emails: cleaned,
             personalization: personalization.trim(),
@@ -191,6 +197,7 @@ export function SignupForm() {
         await sendInvoice({
           data: {
             work_email: email,
+            company_name: companyName.trim(),
             worker_count: workerCount,
             worker_emails: cleaned,
             personalization: personalization.trim(),
@@ -342,6 +349,22 @@ export function SignupForm() {
           <div className="inline-flex items-center gap-2 rounded-full bg-brand-accent/10 px-3 py-1 text-xs font-medium text-brand-accent">
             <CheckCircle2 className="h-3 w-3" />
             verified — {email}
+          </div>
+
+          <div className="rounded-2xl ring-1 ring-black/10 bg-white p-6">
+            <h3 className="font-semibold text-lg">Company name</h3>
+            <p className="text-sm text-brand-edge/60 mt-1 mb-4">
+              The organization we're running the assessment for.
+            </p>
+            <input
+              type="text"
+              required
+              value={companyName}
+              onChange={(e) => setCompanyName(e.target.value)}
+              maxLength={200}
+              placeholder="Acme AB"
+              className="w-full px-4 py-3 bg-white rounded-lg ring-1 ring-black/10 focus:ring-brand-accent outline-none text-sm"
+            />
           </div>
 
           <div className="rounded-2xl ring-1 ring-black/10 bg-white p-6">

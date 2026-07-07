@@ -12,6 +12,7 @@ const PRICE_PER_WORKER_CENTS = 500;
 
 const orderSchema = z.object({
   work_email: z.string().trim().toLowerCase().email().max(255),
+  company_name: z.string().trim().min(1).max(200),
   worker_count: z.number().int().min(1).max(500),
   worker_emails: z
     .array(z.string().trim().toLowerCase().email().max(255))
@@ -41,6 +42,7 @@ async function createOrderRow(input: z.infer<typeof orderSchema>) {
     .from("orders")
     .insert({
       work_email: input.work_email,
+      company_name: input.company_name,
       worker_count: input.worker_count,
       worker_emails: input.worker_emails.join(", "),
       personalization: input.personalization || null,
