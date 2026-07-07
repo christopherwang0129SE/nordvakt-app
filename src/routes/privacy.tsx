@@ -71,7 +71,7 @@ function PrivacyPage() {
             opted into marketing communications.
           </Section>
           <Section title="10. Contact">
-            Questions? Email privacy@nordvakt.co.
+            Questions? Email hello@nordvakt.co.
           </Section>
         </div>
       </main>
