@@ -31,7 +31,7 @@ function ContactPage() {
           </p>
           <div className="text-sm text-brand-edge/70 space-y-2">
             <p><strong className="text-brand-edge">Email:</strong> hello@nordvakt.co</p>
-            <p><strong className="text-brand-edge">For data subjects:</strong> privacy@nordvakt.co</p>
+            <p><strong className="text-brand-edge">For data subjects:</strong> hello@nordvakt.co</p>
           </div>
         </div>
         <ContactForm />
