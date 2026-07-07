@@ -7,7 +7,7 @@ vi.mock("@/lib/env.server", () => ({
 }));
 
 const updateEq = vi.fn().mockResolvedValue({ error: null });
-const update = vi.fn(() => ({ eq: updateEq }));
+const update = vi.fn((_payload?: Record<string, unknown>) => ({ eq: updateEq }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: { from: () => ({ update }) },
 }));
