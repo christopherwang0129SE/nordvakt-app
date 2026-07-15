@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
+import { provisionAccount } from "@/lib/provisioning.server";
 
 async function markOrder(
   sessionId: string | undefined,
@@ -26,6 +27,44 @@ async function markOrder(
   }
 }
 
+// Fail-open: provisioning must never prevent the webhook from returning 200 to
+// Stripe. provisionAccount catches its own errors, but we also wrap the row
+// load + guard so nothing here can throw up to the handler.
+async function tryProvision(
+  sessionId: string | undefined,
+  orderId: string | undefined,
+) {
+  try {
+    if (!sessionId && !orderId) return;
+    const { supabaseAdmin } = await import(
+      "@/integrations/supabase/client.server"
+    );
+    const query = supabaseAdmin
+      .from("orders")
+      .select(
+        "id, work_email, company_name, worker_emails, personalization, provisioned_at",
+      );
+    const { data: order } = orderId
+      ? await query.eq("id", orderId).maybeSingle()
+      : await query.eq("stripe_session_id", sessionId!).maybeSingle();
+
+    if (!order || order.provisioned_at) return;
+
+    await provisionAccount({
+      id: order.id,
+      work_email: order.work_email,
+      company_name: order.company_name ?? "",
+      worker_emails: (order.worker_emails ?? "")
+        .split(",")
+        .map((e) => e.trim())
+        .filter(Boolean),
+      personalization: order.personalization,
+    });
+  } catch (e) {
+    console.error("Provisioning failed (ignored):", e);
+  }
+}
+
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
   const obj = event.data.object || {};
@@ -39,6 +78,7 @@ async function handleWebhook(req: Request, env: StripeEnv) {
     case "checkout.session.completed":
     case "transaction.completed":
       await markOrder(sessionId, orderId, "paid", env);
+      await tryProvision(sessionId, orderId);
       break;
     case "checkout.session.expired":
       await markOrder(sessionId, orderId, "expired", env);

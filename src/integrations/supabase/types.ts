@@ -106,12 +106,15 @@ export type Database = {
       }
       orders: {
         Row: {
+          company_name: string | null
           created_at: string
           currency: string
           environment: string | null
           id: string
           payment_method: string | null
           personalization: string | null
+          provisioned_at: string | null
+          provisioning_error: string | null
           status: string
           stripe_session_id: string | null
           total_cents: number
@@ -121,12 +124,15 @@ export type Database = {
           worker_emails: string
         }
         Insert: {
+          company_name?: string | null
           created_at?: string
           currency?: string
           environment?: string | null
           id?: string
           payment_method?: string | null
           personalization?: string | null
+          provisioned_at?: string | null
+          provisioning_error?: string | null
           status?: string
           stripe_session_id?: string | null
           total_cents: number
@@ -136,12 +142,15 @@ export type Database = {
           worker_emails: string
         }
         Update: {
+          company_name?: string | null
           created_at?: string
           currency?: string
           environment?: string | null
           id?: string
           payment_method?: string | null
           personalization?: string | null
+          provisioned_at?: string | null
+          provisioning_error?: string | null
           status?: string
           stripe_session_id?: string | null
           total_cents?: number
