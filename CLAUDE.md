@@ -15,8 +15,8 @@ Lovable, now **decoupled from Lovable** — runs and deploys standalone.
 - **Payments:** Stripe — called **directly** (`api.stripe.com`), no gateway. Server
   uses the Stripe **secret** key; client uses the **publishable** key.
 - **Email:** Resend (verification codes, invoices).
-- **Build/deploy:** Vite + Nitro (Cloudflare Workers preset) → `.output/`, shipped with
-  `wrangler` (see `wrangler.toml`).
+- **Build/deploy:** Vite + Nitro. Cloudflare uses `cloudflare-module`; Docker/Azure
+  sets `NITRO_PRESET=node-server` and runs `.output/server/index.mjs` on Node 22.
 - **Package manager:** Bun (`bun.lock`). `bunfig.toml` enforces a 24h supply-chain
   release-age guard — do not weaken it; confirm with the user before adding any
   `minimumReleaseAgeExcludes` entry.
@@ -83,7 +83,7 @@ must NOT read `process.env.FOO` directly; use the `serverEnv()` helper in
 `src/lib/env.server.ts` (reads `globalThis.__env__` first, falls back to `process.env`
 for local dev). All `.server.ts` / `*.functions.ts` server code goes through it.
 
-## Deploy & build-time env (IMPORTANT — two pipelines)
+## Deploy and public runtime configuration
 
 There are **two deploy paths to the same Worker** (`strawberry`, account
 `11b6a548…`), and either can win:
@@ -93,23 +93,18 @@ There are **two deploy paths to the same Worker** (`strawberry`, account
 2. **GitHub auto-deploy:** Cloudflare **Workers Builds** rebuilds + deploys on every
    push to `master`, ~1 min later. It will silently overwrite a manual deploy.
 
-**Critical:** `VITE_*` client values (`VITE_SUPABASE_URL`,
-`VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_PAYMENTS_CLIENT_TOKEN`) are baked into the
-**browser bundle at build time** — they are NOT the same as the runtime Worker secrets.
-Both pipelines must have them:
-- Manual build gets them from local `.env`.
-- **Workers Builds gets them from its own *Build* variables** (dashboard → Worker →
-  Settings → Build → Variables and Secrets — a section separate from runtime secrets).
-  If these are missing, CI ships a bundle with empty `import.meta.env.VITE_*` and the
-  browser Supabase client throws "Missing Supabase environment variable(s)…", even
-  though the runtime secrets are all present. The values are public (anon key, publishable
-  Stripe key, project URL), so they live as plain build variables, not secrets.
+Public client values (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
+`VITE_PAYMENTS_CLIENT_TOKEN`) are served by `/runtime-config.js`, which runs before
+the application scripts. It reads runtime bindings/environment variables first and
+uses build-time `VITE_*` values only as a fallback. This lets the same container image
+move from staging to production while each environment supplies its own public config.
+Never add service-role, Stripe secret, webhook, or Resend values to this endpoint.
 
 Runtime secrets (service-role key, Stripe secret/restricted key, Resend, `COMPANY_*`,
 `INVOICE_*`) are set once as Worker secrets and **persist across deploys** — `wrangler
 deploy` does not wipe them.
 
-Deploy must use Node, not Bun (`wrangler` rejects the Bun runtime):
+Cloudflare deploy must use Node, not Bun (`wrangler` rejects the Bun runtime):
 
 ```bash
 wsl.exe -d Ubuntu-20.04 -e bash -lc 'export NVM_DIR="$HOME/.nvm" && source "$NVM_DIR/nvm.sh" && nvm use 22 && export CLOUDFLARE_API_TOKEN=… && cd ~/github/Strawberry/.output/server && npx wrangler deploy --config wrangler.json'

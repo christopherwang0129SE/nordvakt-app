@@ -13,13 +13,13 @@ standalone (originally generated with Lovable, now fully decoupled).
 | Layer | Choice |
 | --- | --- |
 | Framework | [TanStack Start](https://tanstack.com/start) (SSR) + TanStack Router, React 19 |
-| Build | Vite 8 (rolldown) + [Nitro](https://nitro.build) (Cloudflare Workers preset) |
+| Build | Vite 8 (rolldown) + [Nitro](https://nitro.build) (Node server or Cloudflare preset) |
 | Styling | Tailwind CSS v4 + Radix UI primitives (shadcn-style, in `src/components/ui`) |
 | Backend | [Supabase](https://supabase.com) (Postgres + Row Level Security) |
 | Server logic | TanStack **server functions** (`createServerFn`), not Supabase Edge Functions |
 | Payments | [Stripe](https://stripe.com), called **directly** (`api.stripe.com`) — embedded checkout |
 | Email | [Resend](https://resend.com) (verification codes, invoice PDFs) |
-| Hosting | Cloudflare Workers (via `wrangler`) |
+| Hosting | Azure Container Apps (Cloudflare Worker deployment remains supported) |
 | Package manager | [Bun](https://bun.sh) |
 
 ---
@@ -46,6 +46,7 @@ bun run dev
 ```bash
 bun run dev      # Vite dev server (SSR), port 8080
 bun run build    # Nitro Cloudflare build → .output/
+bun run build:container # Nitro Node server build → .output/
 bun run lint     # eslint
 bun run format   # prettier --write .
 bunx wrangler deploy   # deploy the built Worker (see DEPLOYMENT.md)
@@ -56,8 +57,8 @@ bunx wrangler deploy   # deploy the built Worker (see DEPLOYMENT.md)
 ## Environment variables
 
 Local secrets live in `.env` (gitignored via `.env*`). `VITE_`-prefixed vars are
-**public** — they are inlined into the browser bundle at build time. Everything else
-is **server-only**.
+**public** and may be used as a build fallback; deployed containers normally serve
+them from `/runtime-config.js`. Everything else is **server-only**.
 
 | Variable | Side | Required for |
 | --- | --- | --- |
