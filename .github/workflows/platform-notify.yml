@@ -14,15 +14,14 @@ jobs:
     steps:
       - name: Dispatch compatibility run
         env:
-          GH_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.PLATFORM_DISPATCH_TOKEN }}
           PLATFORM_REPOSITORY: ${{ vars.PLATFORM_REPOSITORY }}
           SOURCE_REPOSITORY: ${{ github.repository }}
           SOURCE_SHA: ${{ github.sha }}
         run: |
-          test -n "$GH_TOKEN" || { echo "CROSS_REPO_TOKEN is required when PLATFORM_REPOSITORY is set" >&2; exit 1; }
+          test -n "$GH_TOKEN" || { echo "PLATFORM_DISPATCH_TOKEN is required when PLATFORM_REPOSITORY is set" >&2; exit 1; }
           jq -n \
             --arg repository "$SOURCE_REPOSITORY" \
             --arg sha "$SOURCE_SHA" \
             '{event_type:"repository-updated",client_payload:{repository:$repository,sha:$sha}}' \
             | gh api --method POST "repos/${PLATFORM_REPOSITORY}/dispatches" --input -
-
