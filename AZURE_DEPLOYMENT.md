@@ -15,12 +15,14 @@ Repository variables:
 - `AZURE_RESOURCE_GROUP`
 - `AZURE_ACR_NAME`
 
-Environment variable on each GitHub `staging` and `production` environment:
+Repository-level app-name variables:
 
-- `AZURE_CONTAINER_APP_NAME`
+- `AZURE_STAGING_CONTAINER_APP_NAME`
+- `AZURE_PRODUCTION_CONTAINER_APP_NAME`
 
-The `production` environment must have required reviewers. Azure authentication
-uses GitHub OIDC, so no Azure client secret is stored in GitHub.
+Create `staging` and `production` GitHub environments. The `production`
+environment must have required reviewers. Azure authentication uses GitHub OIDC,
+so no Azure client secret is stored in GitHub.
 
 ## Runtime configuration
 

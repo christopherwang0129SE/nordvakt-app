@@ -84,14 +84,14 @@ jobs:
         run: |
           az containerapp update \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
-            --name "${{ vars.AZURE_CONTAINER_APP_NAME }}" \
+            --name "${{ vars.AZURE_STAGING_CONTAINER_APP_NAME }}" \
             --image "${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_REPOSITORY }}:${{ github.sha }}" \
             --revision-suffix "${GITHUB_SHA:0:8}-${GITHUB_RUN_ATTEMPT}"
       - name: Smoke test staging
         run: |
           fqdn=$(az containerapp show \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
-            --name "${{ vars.AZURE_CONTAINER_APP_NAME }}" \
+            --name "${{ vars.AZURE_STAGING_CONTAINER_APP_NAME }}" \
             --query properties.configuration.ingress.fqdn \
             --output tsv)
           curl --fail-with-body --retry 12 --retry-delay 5 "https://${fqdn}/healthz"
@@ -119,14 +119,14 @@ jobs:
         run: |
           az containerapp update \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
-            --name "${{ vars.AZURE_CONTAINER_APP_NAME }}" \
+            --name "${{ vars.AZURE_PRODUCTION_CONTAINER_APP_NAME }}" \
             --image "${{ vars.AZURE_ACR_NAME }}.azurecr.io/${{ env.IMAGE_REPOSITORY }}:${{ github.sha }}" \
             --revision-suffix "${GITHUB_SHA:0:8}-${GITHUB_RUN_ATTEMPT}"
       - name: Smoke test production
         run: |
           fqdn=$(az containerapp show \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
-            --name "${{ vars.AZURE_CONTAINER_APP_NAME }}" \
+            --name "${{ vars.AZURE_PRODUCTION_CONTAINER_APP_NAME }}" \
             --query properties.configuration.ingress.fqdn \
             --output tsv)
           curl --fail-with-body --retry 12 --retry-delay 5 "https://${fqdn}/healthz"
