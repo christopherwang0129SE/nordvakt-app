@@ -3,6 +3,11 @@
 // and fail-open: any error here is caught and recorded, never thrown, so
 // checkout/webhook handling behaves exactly as before if this is off or fails.
 import { serverEnv } from "@/lib/env.server";
+import type { components as ProvisioningApiComponents } from "@/generated/provisioning-api.v1";
+
+type ProvisioningSchemas = ProvisioningApiComponents["schemas"];
+type ProvisionRequest = ProvisioningSchemas["ProvisionRequest"];
+type ProvisionResponse = ProvisioningSchemas["ProvisionResponse"];
 
 type OrderForProvisioning = {
   id: string;
@@ -10,11 +15,6 @@ type OrderForProvisioning = {
   company_name: string;
   worker_emails: string[];
   personalization?: string | null;
-};
-
-type ProvisionResponse = {
-  org_id: string;
-  setup_url: string | null;
 };
 
 async function recordProvisioningError(orderId: string, message: string) {
@@ -99,19 +99,20 @@ export async function provisionAccount(
 
   let response: Response;
   try {
+    const requestBody: ProvisionRequest = {
+      order_id: order.id,
+      company_name: order.company_name,
+      email: order.work_email,
+      worker_emails: order.worker_emails,
+      ...(order.personalization ? { personalization: order.personalization } : {}),
+    };
     response = await fetch(`${apiUrl}/api/public/provision`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        order_id: order.id,
-        company_name: order.company_name,
-        email: order.work_email,
-        worker_emails: order.worker_emails,
-        ...(order.personalization ? { personalization: order.personalization } : {}),
-      }),
+      body: JSON.stringify(requestBody),
     });
   } catch (e) {
     await recordProvisioningError(
