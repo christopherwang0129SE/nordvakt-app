@@ -45,6 +45,7 @@ async function sendVerificationEmail(to: string, code: string) {
     console.error("Missing RESEND_API_KEY");
     throw new Error("Email service is not configured. Please try again later.");
   }
+  const from = serverEnv("RESEND_FROM_EMAIL") || "noreply@contact.nordvakt.co";
 
   const html = `
     <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#0a0a0a">
@@ -62,7 +63,7 @@ const res = await fetch("https://api.resend.com/emails", {
     Authorization: `Bearer ${RESEND_API_KEY}`,
   },
   body: JSON.stringify({
-    from: "noreply@contact.nordvakt.co",
+    from,
     to: [to],
     subject: `Your Nordvakt verification code: ${code}`,
     html,
