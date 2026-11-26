@@ -21,6 +21,8 @@ import {
   requestInvoice,
 } from "@/lib/payments.functions";
 import { getStripe, getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
+import { TurnstileWidget } from "@/components/turnstile-widget";
+import { isTurnstileConfigured } from "@/lib/turnstile";
 import { useT } from "@/lib/i18n";
 import {
   InputOTP,
@@ -49,6 +51,7 @@ export function SignupForm() {
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const autoSubmittedRef = useRef(false);
 
   // Assessment state
@@ -86,6 +89,10 @@ export function SignupForm() {
 
   async function onEmailSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isTurnstileConfigured() && !turnstileToken) {
+      toast.error("Please complete the verification challenge.");
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     const value = String(fd.get("work_email") || "")
       .trim()
@@ -93,7 +100,7 @@ export function SignupForm() {
     if (!value) return;
     setLoading(true);
     try {
-      await requestCode({ data: { work_email: value } });
+      await requestCode({ data: { work_email: value, turnstileToken: turnstileToken || undefined } });
       setEmail(value);
       setCode("");
       autoSubmittedRef.current = false;
@@ -274,6 +281,7 @@ export function SignupForm() {
               {loading ? "Sending…" : h.assessmentCta}
             </button>
           </form>
+          <TurnstileWidget onToken={setTurnstileToken} />
           <p className="text-sm text-brand-edge/50 mt-4">
             {h.assessmentPricing}
           </p>
