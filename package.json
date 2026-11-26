@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:container": "NITRO_PRESET=node-server vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "contracts:generate:provisioning": "openapi-typescript \"${PROVISIONING_CONTRACT_PATH:-../nordvakt-cybersecurity/contracts/provisioning-api.v1.yaml}\" --output src/generated/provisioning-api.v1.d.ts",
     "test": "vitest run"
   },
   "dependencies": {
@@ -84,6 +86,7 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
     "nitro": "3.0.260603-beta",
+    "openapi-typescript": "7.13.0",
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",

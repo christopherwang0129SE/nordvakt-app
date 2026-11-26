@@ -23,6 +23,7 @@ export default defineConfig(({ command, mode }) => {
   // environments that only set SUPABASE_URL (without VITE_) still work.
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const raw = loadEnv(mode, process.cwd(), "");
+  const nitroPreset = process.env.NITRO_PRESET ?? raw.NITRO_PRESET ?? "cloudflare-module";
   const envDefine: Record<string, string> = {};
   for (const [key, value] of Object.entries(env)) {
     envDefine[`import.meta.env.${key}`] = JSON.stringify(value);
@@ -66,10 +67,11 @@ export default defineConfig(({ command, mode }) => {
           },
         },
       }),
-      // Cloudflare Workers build only — emits .output/ for wrangler deploy.
+      // Cloudflare remains the default for the existing deployment path. Container
+      // builds set NITRO_PRESET=node-server and run the same application on Node.
       // Skipped in dev (`vite dev`), where TanStack Start serves SSR directly.
       ...(command === "build"
-        ? [nitro({ preset: "cloudflare-module" })]
+        ? [nitro({ preset: nitroPreset })]
         : []),
       viteReact(),
     ],

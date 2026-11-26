@@ -1,0 +1,15 @@
+.git
+.github
+.output
+.tanstack
+.vinxi
+.wrangler
+.nitro
+node_modules
+coverage
+*.log
+.env*
+.dev.vars
+Dockerfile*
+DEPLOYMENT.md
+README.md

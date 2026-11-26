@@ -110,6 +110,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <script src="/runtime-config.js" />
       </head>
       <body>
         {children}

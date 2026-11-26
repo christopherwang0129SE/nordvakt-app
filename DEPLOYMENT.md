@@ -47,8 +47,8 @@ Nitro emits:
 > redirect in `.wrangler/deploy/config.json`. You'll see a warning to this effect
 > during deploy; it's expected.
 
-`VITE_*` vars are inlined into the client bundle **at build time** — make sure they
-are in `.env` *before* you run `bun run build`. They are **not** Worker secrets.
+Public browser values are normally delivered at runtime by `/runtime-config.js`.
+Build-time `VITE_*` values remain a fallback for local or legacy deployments.
 
 ---
 
@@ -136,7 +136,7 @@ bunx wrangler dev
 
 ## 5. Stripe live setup
 
-1. Set `VITE_PAYMENTS_CLIENT_TOKEN=pk_live_…` (rebuild so it's inlined) and the
+1. Set `VITE_PAYMENTS_CLIENT_TOKEN=pk_live_…` as a runtime binding and the
    secret `STRIPE_LIVE_API_KEY` (`sk_live_…` or a scoped `rk_live_…`).
 2. Ensure a Stripe **Price** exists with lookup key `phishing_assessment_per_worker`
    (€5.00 EUR, one-time). Create it in the Dashboard or via the API.
